@@ -8,13 +8,11 @@ use Illuminate\Http\Request;
 
 class AssetController extends Controller
 {
-    // 1. GET: Kunin ang listahan ng lahat ng assets
     public function index()
     {
         return AssetResource::collection(Asset::all());
     }
 
-    // 2. POST: Magdagdag ng bagong asset
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -28,13 +26,11 @@ class AssetController extends Controller
         return new AssetResource($asset);
     }
 
-    // 3. GET: Kunin ang detalye ng iisang asset
     public function show(Asset $asset)
     {
         return new AssetResource($asset);
     }
 
-    // 4. PUT/PATCH: I-update ang existing asset
     public function update(Request $request, Asset $asset)
     {
         $validated = $request->validate([
@@ -48,7 +44,6 @@ class AssetController extends Controller
         return new AssetResource($asset);
     }
 
-    // 5. DELETE: Burahin ang asset
     public function destroy(Asset $asset)
     {
         $asset->delete();
