@@ -10,12 +10,27 @@ use Illuminate\Http\Request;
 class AssetController extends Controller
 {
     // Display all assets
-    public function index()
+    public function index(Request $request)
     {
+        $allowedIncludes = ['assignedUser', 'creator'];
+
+        $includes = array_intersect(
+            explode(',', $request->query('include', '')),
+            $allowedIncludes
+        );
+
+        $query = Asset::query();
+
+        if (!empty($includes)) {
+            $query->with($includes);
+        }
+
+        $assets = $query->get();
+
         return response()->json([
             'success' => true,
             'message' => 'Assets retrieved successfully.',
-            'data' => AssetResource::collection(Asset::all())->resolve()
+            'data' => AssetResource::collection($assets)->resolve($request)
         ], 200);
     }
 
@@ -33,17 +48,28 @@ class AssetController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Asset created successfully.',
-            'data' => (new AssetResource($asset))->resolve()
+            'data' => (new AssetResource($asset))->resolve($request)
         ], 201);
     }
 
     // Display one asset
-    public function show(Asset $asset)
+    public function show(Request $request, Asset $asset)
     {
+        $allowedIncludes = ['assignedUser', 'creator'];
+
+        $includes = array_intersect(
+            explode(',', $request->query('include', '')),
+            $allowedIncludes
+        );
+
+        if (!empty($includes)) {
+            $asset->load($includes);
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Asset retrieved successfully.',
-            'data' => (new AssetResource($asset))->resolve()
+            'data' => (new AssetResource($asset))->resolve($request)
         ], 200);
     }
 
@@ -61,7 +87,7 @@ class AssetController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Asset updated successfully.',
-            'data' => (new AssetResource($asset->fresh()))->resolve()
+            'data' => (new AssetResource($asset->fresh()))->resolve($request)
         ], 200);
     }
 

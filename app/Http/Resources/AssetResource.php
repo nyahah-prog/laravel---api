@@ -15,6 +15,22 @@ class AssetResource extends JsonResource
             'serial_number' => $this->serial_number,
             'status' => $this->status,
 
+            'assigned_user' => $this->whenLoaded('assignedUser', function () {
+                return [
+                    'id' => $this->assignedUser->id,
+                    'name' => $this->assignedUser->name,
+                    'email' => $this->assignedUser->email,
+                ];
+            }),
+
+            'creator' => $this->whenLoaded('creator', function () {
+                return [
+                    'id' => $this->creator->id,
+                    'name' => $this->creator->name,
+                    'email' => $this->creator->email,
+                ];
+            }),
+
             'created_at' => $this->when(
                 $request->boolean('include_timestamps'),
                 $this->created_at?->toIso8601String()
