@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class AssetController extends Controller
 {
-    // Display all assets
+    // Display all assets with optional filters
     public function index(Request $request)
     {
         $allowedIncludes = ['assignedUser', 'creator'];
@@ -20,6 +20,11 @@ class AssetController extends Controller
         );
 
         $query = Asset::query();
+
+        // Filter assets by status
+        if ($request->filled('status')) {
+            $query->where('status', $request->query('status'));
+        }
 
         if (!empty($includes)) {
             $query->with($includes);
