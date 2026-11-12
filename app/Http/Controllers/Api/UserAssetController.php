@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Http\Resources\AssetResource;
+use App\Http\Filters\AssetFilter;
 use Illuminate\Http\Request;
 
 class UserAssetController extends Controller
@@ -12,12 +13,10 @@ class UserAssetController extends Controller
     // Display assets assigned to a specific user
     public function index(Request $request, User $user)
     {
-        $query = $user->assignedAssets();
-
-        // Filter assets by status
-        if ($request->filled('status')) {
-            $query->where('status', $request->query('status'));
-        }
+        $query = (new AssetFilter())->apply(
+            $user->assignedAssets(),
+            $request
+        );
 
         $assets = $query->get();
 

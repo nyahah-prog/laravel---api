@@ -5,11 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Asset;
 use App\Http\Resources\AssetResource;
+use App\Http\Filters\AssetFilter;
 use Illuminate\Http\Request;
 
 class AssetController extends Controller
 {
-    // Display all assets with optional filters
+    // Display all assets with filters and sorting
     public function index(Request $request)
     {
         $allowedIncludes = ['assignedUser', 'creator'];
@@ -19,12 +20,10 @@ class AssetController extends Controller
             $allowedIncludes
         );
 
-        $query = Asset::query();
-
-        // Filter assets by status
-        if ($request->filled('status')) {
-            $query->where('status', $request->query('status'));
-        }
+        $query = (new AssetFilter())->apply(
+            Asset::query(),
+            $request
+        );
 
         if (!empty($includes)) {
             $query->with($includes);
