@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Asset;
 use App\Http\Resources\AssetResource;
 use App\Http\Filters\AssetFilter;
+use App\Http\Requests\StoreAssetRequest;
 use Illuminate\Http\Request;
 
 class AssetController extends Controller
@@ -39,15 +40,9 @@ class AssetController extends Controller
     }
 
     // Store a new asset
-    public function store(Request $request)
+    public function store(StoreAssetRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'serial_number' => 'required|string|unique:assets,serial_number',
-            'status' => 'required|string',
-        ]);
-
-        $asset = Asset::create($validated);
+        $asset = Asset::create($request->mappedAttributes());
 
         return response()->json([
             'success' => true,
