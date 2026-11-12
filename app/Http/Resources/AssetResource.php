@@ -14,8 +14,16 @@ class AssetResource extends JsonResource
             'name' => $this->name,
             'serial_number' => $this->serial_number,
             'status' => $this->status,
-            'created_at' => $this->created_at?->toIso8601String(),
-            'updated_at' => $this->updated_at?->toIso8601String(),
+
+            'created_at' => $this->when(
+                $request->boolean('include_timestamps'),
+                $this->created_at?->toIso8601String()
+            ),
+
+            'updated_at' => $this->when(
+                $request->boolean('include_timestamps'),
+                $this->updated_at?->toIso8601String()
+            ),
         ];
     }
 }
