@@ -5,15 +5,23 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
+use Tymon\JWTAuth\Contracts\JWTSubject;
 
-class User extends Authenticatable
+class User extends Authenticatable implements JWTSubject
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasFactory, Notifiable;
 
-    protected $fillable = ['name', 'email', 'password', 'role'];
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'role'
+    ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = [
+        'password',
+        'remember_token'
+    ];
 
     protected function casts(): array
     {
@@ -23,6 +31,18 @@ class User extends Authenticatable
         ];
     }
 
+    // JWT Authentication
+    public function getJWTIdentifier()
+    {
+        return $this->getKey();
+    }
+
+    public function getJWTCustomClaims(): array
+    {
+        return [];
+    }
+
+    // Asset Relationships
     public function assignedAssets()
     {
         return $this->hasMany(Asset::class, 'assigned_to');
@@ -33,6 +53,7 @@ class User extends Authenticatable
         return $this->hasMany(Asset::class, 'created_by');
     }
 
+    // Check Admin Role
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
