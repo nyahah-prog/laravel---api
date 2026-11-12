@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AssetController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\UserAssetController;
 
 // API Response
 Route::get('/response', function () {
@@ -33,6 +34,10 @@ Route::prefix('v1')->group(function () {
 
         // Asset Routes
         Route::apiResource('assets', AssetController::class);
+
+        // Nested User Asset Routes
+        Route::apiResource('users.assets', UserAssetController::class)
+            ->only(['index']);
     });
 });
 
