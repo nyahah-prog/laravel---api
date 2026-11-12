@@ -7,6 +7,7 @@ use App\Models\Asset;
 use App\Http\Resources\AssetResource;
 use App\Http\Filters\AssetFilter;
 use App\Http\Requests\StoreAssetRequest;
+use App\Http\Requests\ReplaceAssetRequest;
 use Illuminate\Http\Request;
 
 class AssetController extends Controller
@@ -72,7 +73,19 @@ class AssetController extends Controller
         ], 200);
     }
 
-    // Update an asset
+    // Replace an asset using PUT
+    public function replace(ReplaceAssetRequest $request, Asset $asset)
+    {
+        $asset->update($request->mappedAttributes());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Asset replaced successfully.',
+            'data' => (new AssetResource($asset->fresh()))->resolve($request)
+        ], 200);
+    }
+
+    // Update an asset using PATCH
     public function update(Request $request, Asset $asset)
     {
         $validated = $request->validate([

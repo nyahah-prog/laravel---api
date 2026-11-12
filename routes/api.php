@@ -33,7 +33,14 @@ Route::prefix('v1')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
 
         // Asset Routes
-        Route::apiResource('assets', AssetController::class);
+        Route::apiResource('assets', AssetController::class)
+            ->except(['update']);
+
+        // PUT - Replace the entire asset
+        Route::put('/assets/{asset}', [AssetController::class, 'replace']);
+
+        // PATCH - Update selected asset fields
+        Route::patch('/assets/{asset}', [AssetController::class, 'update']);
 
         // Nested User Asset Routes
         Route::apiResource('users.assets', UserAssetController::class)
