@@ -17,7 +17,6 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'role' => 'sometimes|in:admin,staff',
         ]);
 
         if ($validator->fails()) {
@@ -32,7 +31,7 @@ class AuthController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => $request->input('role', 'staff'),
+            'role' => 'staff',
         ]);
 
         $token = auth('api')->login($user);

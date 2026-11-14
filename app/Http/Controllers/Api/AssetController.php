@@ -12,9 +12,16 @@ use Illuminate\Http\Request;
 
 class AssetController extends Controller
 {
-    // Display all assets with filters and sorting
+    // Display assets based on user permissions
     public function index(Request $request)
     {
+        if (!$this->isAble('viewAny', Asset::class)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You are not authorized to view assets.'
+            ], 403);
+        }
+
         $allowedIncludes = ['assignedUser', 'creator'];
 
         $includes = array_intersect(
@@ -26,6 +33,11 @@ class AssetController extends Controller
             Asset::query(),
             $request
         );
+
+        // Staff can only see their own assets
+        if (!$request->user()->isAdmin()) {
+            $query->where('created_by', $request->user()->id);
+        }
 
         if (!empty($includes)) {
             $query->with($includes);
@@ -43,7 +55,17 @@ class AssetController extends Controller
     // Store a new asset
     public function store(StoreAssetRequest $request)
     {
-        $asset = Asset::create($request->mappedAttributes());
+        if (!$this->isAble('create', Asset::class)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You are not authorized to create assets.'
+            ], 403);
+        }
+
+        $attributes = $request->mappedAttributes();
+        $attributes['created_by'] = $request->user()->id;
+
+        $asset = Asset::create($attributes);
 
         return response()->json([
             'success' => true,
@@ -55,6 +77,13 @@ class AssetController extends Controller
     // Display one asset
     public function show(Request $request, Asset $asset)
     {
+        if (!$this->isAble('view', $asset)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You are not authorized to view this asset.'
+            ], 403);
+        }
+
         $allowedIncludes = ['assignedUser', 'creator'];
 
         $includes = array_intersect(
@@ -76,6 +105,13 @@ class AssetController extends Controller
     // Replace an asset using PUT
     public function replace(ReplaceAssetRequest $request, Asset $asset)
     {
+        if (!$this->isAble('update', $asset)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You are not authorized to update this asset.'
+            ], 403);
+        }
+
         $asset->update($request->mappedAttributes());
 
         return response()->json([
@@ -88,6 +124,13 @@ class AssetController extends Controller
     // Update an asset using PATCH
     public function update(Request $request, Asset $asset)
     {
+        if (!$this->isAble('update', $asset)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You are not authorized to update this asset.'
+            ], 403);
+        }
+
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:255',
             'serial_number' => 'sometimes|required|string|unique:assets,serial_number,' . $asset->id,
@@ -106,6 +149,13 @@ class AssetController extends Controller
     // Delete an asset
     public function destroy(Asset $asset)
     {
+        if (!$this->isAble('delete', $asset)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You are not authorized to delete this asset.'
+            ], 403);
+        }
+
         $asset->delete();
 
         return response()->json([
