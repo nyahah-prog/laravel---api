@@ -8,6 +8,7 @@ use App\Http\Resources\AssetResource;
 use App\Http\Filters\AssetFilter;
 use App\Http\Requests\StoreAssetRequest;
 use App\Http\Requests\ReplaceAssetRequest;
+use App\Http\Requests\UpdateAssetRequest;
 use Illuminate\Http\Request;
 
 class AssetController extends Controller
@@ -128,7 +129,7 @@ class AssetController extends Controller
     }
 
     // Update an asset using PATCH
-    public function update(Request $request, Asset $asset)
+    public function update(UpdateAssetRequest $request, Asset $asset)
     {
         if (!$this->isAble('update', $asset)) {
             return response()->json([
@@ -137,11 +138,7 @@ class AssetController extends Controller
             ], 403);
         }
 
-        $validated = $request->validate([
-            'name' => 'sometimes|required|string|max:255',
-            'serial_number' => 'sometimes|required|string|unique:assets,serial_number,' . $asset->id,
-            'status' => 'sometimes|required|string',
-        ]);
+        $validated = $request->validated();
 
         $asset->update($validated);
 
