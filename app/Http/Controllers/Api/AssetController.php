@@ -35,8 +35,14 @@ class AssetController extends Controller
         );
 
         // Staff can only see their own assets
-        if (!$request->user()->isAdmin()) {
-            $query->where('created_by', $request->user()->id);
+        $user = $request->user();
+
+        if (
+            !$user->isAdmin() &&
+            !$user->is_manager &&
+            $user->role !== 'manager'
+        ) {
+            $query->where('created_by', $user->id);
         }
 
         if (!empty($includes)) {
@@ -105,10 +111,10 @@ class AssetController extends Controller
     // Replace an asset using PUT
     public function replace(ReplaceAssetRequest $request, Asset $asset)
     {
-        if (!$this->isAble('update', $asset)) {
+        if (!$this->isAble('replace', $asset)) {
             return response()->json([
                 'success' => false,
-                'message' => 'You are not authorized to update this asset.'
+                'message' => 'You are not authorized to replace this asset.'
             ], 403);
         }
 

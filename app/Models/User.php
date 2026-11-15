@@ -42,6 +42,14 @@ class User extends Authenticatable implements JWTSubject
         return [];
     }
 
+    // Check Token Abilities
+    public function tokenCan(string $ability): bool
+    {
+        $abilities = auth('api')->payload()->get('abilities') ?? [];
+
+        return in_array($ability, $abilities, true);
+    }
+
     // Asset Relationships
     public function assignedAssets()
     {

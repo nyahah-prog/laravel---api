@@ -4,12 +4,33 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Permissions\V1\Abilities;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
 {
+    // Get abilities based on user role
+    private function getAbilities(User $user): array
+    {
+        // Admin or Manager
+        if (
+            $user->role === 'admin' ||
+            $user->role === 'manager' ||
+            (bool) $user->is_manager
+        ) {
+            return Abilities::ABILITIES;
+        }
+
+        // Regular Staff
+        return [
+            'asset:own:create',
+            'asset:own:update',
+            'asset:own:delete',
+        ];
+    }
+
     // Register
     public function register(Request $request)
     {
@@ -34,7 +55,11 @@ class AuthController extends Controller
             'role' => 'staff',
         ]);
 
-        $token = auth('api')->login($user);
+        $abilities = $this->getAbilities($user);
+
+        $token = auth('api')
+            ->claims(['abilities' => $abilities])
+            ->login($user);
 
         return response()->json([
             'success' => true,
@@ -56,18 +81,26 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        if (!$token = auth('api')->attempt($credentials)) {
+        $user = User::where('email', $credentials['email'])->first();
+
+        if (!$user || !Hash::check($credentials['password'], $user->password)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid email or password.'
             ], 401);
         }
 
+        $abilities = $this->getAbilities($user);
+
+        $token = auth('api')
+            ->claims(['abilities' => $abilities])
+            ->login($user);
+
         return response()->json([
             'success' => true,
             'message' => 'Login successful.',
             'data' => [
-                'user' => auth('api')->user(),
+                'user' => $user,
                 'access_token' => $token,
                 'token_type' => 'bearer',
                 'expires_in' => auth('api')->factory()->getTTL() * 60,
