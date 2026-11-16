@@ -56,6 +56,12 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(Asset::class, 'assigned_to');
     }
 
+    // Relationship for nested User Asset routes
+    public function assets()
+    {
+        return $this->assignedAssets();
+    }
+
     public function createdAssets()
     {
         return $this->hasMany(Asset::class, 'created_by');

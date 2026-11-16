@@ -44,7 +44,20 @@ Route::prefix('v1')->group(function () {
 
         // Nested User Asset Routes
         Route::apiResource('users.assets', UserAssetController::class)
-            ->only(['index']);
+            ->only(['index', 'store', 'destroy'])
+            ->scoped();
+
+        // PUT - Replace user asset
+        Route::put('/users/{user}/assets/{asset}', [
+            UserAssetController::class,
+            'replace'
+        ])->scopeBindings();
+
+        // PATCH - Update user asset
+        Route::patch('/users/{user}/assets/{asset}', [
+            UserAssetController::class,
+            'update'
+        ])->scopeBindings();
     });
 });
 
