@@ -15,7 +15,8 @@ class User extends Authenticatable implements JWTSubject
         'name',
         'email',
         'password',
-        'role'
+        'role',
+        'is_manager'
     ];
 
     protected $hidden = [
@@ -28,6 +29,7 @@ class User extends Authenticatable implements JWTSubject
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_manager' => 'boolean',
         ];
     }
 
@@ -56,7 +58,6 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(Asset::class, 'assigned_to');
     }
 
-    // Relationship for nested User Asset routes
     public function assets()
     {
         return $this->assignedAssets();

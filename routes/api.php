@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AssetController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\UserAssetController;
+use App\Http\Controllers\Api\UserController;
 
 // API Response
 Route::get('/response', function () {
@@ -36,24 +37,26 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('assets', AssetController::class)
             ->except(['update']);
 
-        // PUT - Replace the entire asset
         Route::put('/assets/{asset}', [AssetController::class, 'replace']);
-
-        // PATCH - Update selected asset fields
         Route::patch('/assets/{asset}', [AssetController::class, 'update']);
+
+        // User Management Routes
+        Route::apiResource('users', UserController::class)
+            ->except(['update']);
+
+        Route::put('/users/{user}', [UserController::class, 'replace']);
+        Route::patch('/users/{user}', [UserController::class, 'update']);
 
         // Nested User Asset Routes
         Route::apiResource('users.assets', UserAssetController::class)
             ->only(['index', 'store', 'destroy'])
             ->scoped();
 
-        // PUT - Replace user asset
         Route::put('/users/{user}/assets/{asset}', [
             UserAssetController::class,
             'replace'
         ])->scopeBindings();
 
-        // PATCH - Update user asset
         Route::patch('/users/{user}/assets/{asset}', [
             UserAssetController::class,
             'update'

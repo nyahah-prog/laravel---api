@@ -12,6 +12,8 @@ class Abilities
         'asset:replace',
         'asset:delete',
         'asset:own:delete',
+
+        'user:view',
         'user:create',
         'user:update',
         'user:replace',
