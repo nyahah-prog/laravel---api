@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Validation\Rule;
+
 class ReplaceAssetRequest extends AssetRequest
 {
     public function rules(): array
@@ -16,7 +18,8 @@ class ReplaceAssetRequest extends AssetRequest
                 'required',
                 'string',
                 'max:255',
-                'unique:assets,serial_number,' . $asset->id,
+                Rule::unique('assets', 'serial_number')
+                    ->ignore($asset?->id),
             ],
             'data.attributes.status' => 'required|string|max:255',
         ];

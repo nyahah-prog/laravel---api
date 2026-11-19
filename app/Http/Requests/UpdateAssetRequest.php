@@ -8,6 +8,8 @@ class UpdateAssetRequest extends AssetRequest
 {
     public function rules(): array
     {
+        $asset = $this->route('asset');
+
         $rules = [
             'name' => 'sometimes|required|string|max:255',
             'serial_number' => [
@@ -15,16 +17,15 @@ class UpdateAssetRequest extends AssetRequest
                 'required',
                 'string',
                 Rule::unique('assets', 'serial_number')
-                    ->ignore($this->route('asset')->id),
+                    ->ignore($asset?->id),
             ],
             'status' => 'sometimes|required|string',
-
-            // Users cannot change the creator by default.
             'created_by' => 'prohibited',
         ];
 
-        // Only users with asset:update can assign another creator.
-        if ($this->user()->tokenCan('asset:update')) {
+        $user = $this->user();
+
+        if ($user !== null && $user->tokenCan('asset:update')) {
             $rules['created_by'] = [
                 'sometimes',
                 'integer',

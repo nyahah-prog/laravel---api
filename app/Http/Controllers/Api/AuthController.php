@@ -14,7 +14,6 @@ class AuthController extends Controller
     // Get abilities based on user role
     private function getAbilities(User $user): array
     {
-        // Admin or Manager
         if (
             $user->role === 'admin' ||
             $user->role === 'manager' ||
@@ -23,7 +22,6 @@ class AuthController extends Controller
             return Abilities::ABILITIES;
         }
 
-        // Regular Staff
         return [
             'asset:own:create',
             'asset:own:update',
@@ -31,7 +29,25 @@ class AuthController extends Controller
         ];
     }
 
-    // Register
+    /**
+     * @group Authentication
+     *
+     * Register a new account.
+     *
+     * @bodyParam name string required User name. Example: Juan Dela Cruz
+     * @bodyParam email string required Unique email address. Example: juan@example.com
+     * @bodyParam password string required Password with at least 8 characters. Example: password123
+     * @bodyParam password_confirmation string required Confirm password. Example: password123
+     *
+     * @response 201 {
+     *   "success": true,
+     *   "message": "User registered successfully."
+     * }
+     * @response 422 {
+     *   "success": false,
+     *   "message": "Validation failed."
+     * }
+     */
     public function register(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -73,7 +89,26 @@ class AuthController extends Controller
         ], 201);
     }
 
-    // Login
+    /**
+     * @group Authentication
+     *
+     * Log in and obtain an access token.
+     *
+     * @bodyParam email string required User email. Example: juan@example.com
+     * @bodyParam password string required User password. Example: password123
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Login successful."
+     * }
+     * @response 401 {
+     *   "success": false,
+     *   "message": "Invalid email or password."
+     * }
+     * @response 422 {
+     *   "message": "The email field is required."
+     * }
+     */
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -108,7 +143,21 @@ class AuthController extends Controller
         ], 200);
     }
 
-    // User Profile
+    /**
+     * @group Authentication
+     *
+     * Retrieve the authenticated user's profile.
+     *
+     * @authenticated
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "User profile retrieved successfully."
+     * }
+     * @response 401 {
+     *   "message": "Unauthenticated."
+     * }
+     */
     public function profile()
     {
         return response()->json([
@@ -118,7 +167,21 @@ class AuthController extends Controller
         ], 200);
     }
 
-    // Logout
+    /**
+     * @group Authentication
+     *
+     * Log out the authenticated user.
+     *
+     * @authenticated
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Successfully logged out."
+     * }
+     * @response 401 {
+     *   "message": "Unauthenticated."
+     * }
+     */
     public function logout()
     {
         auth('api')->logout();
