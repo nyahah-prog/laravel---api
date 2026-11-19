@@ -70,7 +70,23 @@ class AssetController extends Controller
         }
 
         $attributes = $request->mappedAttributes();
+
+        // Default creator is the logged-in user
         $attributes['created_by'] = $request->user()->id;
+
+        // Admin or Manager can assign another existing creator
+        if ($request->user()->tokenCan('asset:create')) {
+            $validated = $request->validated();
+
+            $creatorId = data_get(
+                $validated,
+                'data.attributes.createdBy'
+            );
+
+            if ($creatorId !== null) {
+                $attributes['created_by'] = $creatorId;
+            }
+        }
 
         $asset = Asset::create($attributes);
 
